@@ -4,7 +4,7 @@ An agent-graph editor and runner in the browser. Transform, tool and condition n
 real state, the run replays step by step, and the engine refuses to spin forever.
 
 - **Live (GitHub Pages):** https://amerkarim114-hab.github.io/GraphMind/
-- **Live (Vercel):** https://graphmind-ak.vercel.app/
+- **Live (Vercel):** https://graphmind-livid.vercel.app/
 - **Author:** Eng Amer Karim — https://eng-amer-karim.vercel.app/
 
 ## What it does
