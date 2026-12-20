@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GraphMind — التوثيق | Eng Amer Karim</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/app.css" />
+<style>
+  .doc { max-width: 880px; margin: 0 auto; padding: 34px 18px 70px; }
+  .doc h1 { font-size: clamp(1.5rem, 3vw, 2.2rem); margin-bottom: 6px; }
+  .doc .sub { color: var(--mut); margin: 0 0 24px; }
+  .doc h2 { font-size: 1.12rem; margin: 30px 0 10px; border-inline-start: 3px solid var(--lime); padding-inline-start: 12px; }
+  .doc code { background: var(--card2); border: 1px solid var(--ln); border-radius: 6px; padding: 1px 6px; direction: ltr; display: inline-block; font-size: .86em; }
+  .doc pre { background: var(--card); border: 1px solid var(--ln); border-radius: 12px; padding: 14px; direction: ltr; text-align: left; overflow: auto; font-size: .82rem; }
+  .doc table { width: 100%; border-collapse: collapse; font-size: .88rem; margin: 10px 0 18px; }
+  .doc th, .doc td { border-bottom: 1px solid var(--ln); padding: 8px; text-align: start; }
+  .doc th { color: var(--mut); font-size: .78rem; }
+  .doc .note { background: var(--card); border: 1px solid var(--ln); border-inline-start: 3px solid var(--gold); border-radius: 10px; padding: 12px 14px; color: var(--mut); font-size: .9rem; }
+</style>
+</head>
+<body data-theme="dark">
+<header class="bar">
+  <div class="identity">
+    <div><strong>Eng Amer Karim</strong><span>باني المشروع</span></div>
+    <img src="assets/amer.png" alt="Eng Amer Karim" width="40" height="40" />
+  </div>
+  <div class="brand">
+    <svg viewBox="0 0 48 48" width="26" height="26"><g fill="currentColor"><circle cx="12" cy="12" r="5"/><circle cx="36" cy="18" r="5"/><circle cx="18" cy="36" r="5"/></g></svg>
+    <div><strong>GraphMind</strong><span>Documentation</span></div>
+  </div>
+</header>
+
+<article class="doc">
+  <a href="index.html" style="display:inline-block;margin-bottom:14px">← رجوع</a>
+  <h1>كيف يعمل محرّك الرسم البياني</h1>
+  <p class="sub">كل خطوة في الشاشة ناتجة عن تشغيل حقيقي على كائن حالة، لا عن رسم تمثيلي.</p>
+
+  <h2>1. الحالة</h2>
+  <p>الحالة كائن واحد يبدأ بـ <code>{ text, vars: {} }</code>. كل عقدة تستقبل الحالة وتعيد حالة جديدة (لا تعديل في المكان)، ولهذا يستطيع السجل أن يعرض الحالة بعد كل خطوة بدقة.</p>
+
+  <h2>2. أنواع العُقد</h2>
+  <table>
+    <thead><tr><th>النوع</th><th>ما يفعله</th><th>الحقول</th></tr></thead>
+    <tbody>
+      <tr><td>بداية</td><td>نقطة الانطلاق، لها مخرج واحد</td><td>التالي</td></tr>
+      <tr><td>تحويل</td><td>يعدّل <code>text</code> بدالة نصية</td><td>العملية، الوسيط، التالي</td></tr>
+      <tr><td>أداة</td><td>يحسب قيمة ويضعها في <code>vars</code></td><td>الأداة، اسم المتغير، التالي</td></tr>
+      <tr><td>شرط</td><td>يختار أحد مخرجين حسب نتيجة اختبار</td><td>الاختبار، الوسيط، لو صح، لو غلط</td></tr>
+      <tr><td>نهاية</td><td>يوقف التشغيل</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3. الأدوات والتحويلات</h2>
+  <ul>
+    <li><b>أكثر الكلمات تكرارًا</b>: يعدّ الكلمات بتعبير <code>[\p{L}\p{N}']+</code> ويرتّبها تنازليًا ويأخذ الخمسة الأولى.</li>
+    <li><b>بصمة FNV-1a</b>: <code>h = (h XOR byte) × 0x01000193</code> على 32 بت — نفس الخرج لأي نص.</li>
+    <li><b>تقدير التوكنات</b>: <code>ceil(length / 4)</code>، تقريب شائع للنصوص اللاتينية.</li>
+    <li><b>القالب</b>: يستبدل <code>{text}</code> بالنص الحالي.</li>
+  </ul>
+
+  <h2>4. التشغيل والحماية</h2>
+  <p>المحرّك يبدأ من عقدة «بداية»، ويتنقّل عبر الحقول، ويوقف نفسه في حالتين:</p>
+  <ul>
+    <li>تجاوز <b>40 خطوة</b> — حد أقصى صريح.</li>
+    <li>زيارة العقدة نفسها أكثر من <b>3 مرات</b> — كشف حلقة.</li>
+  </ul>
+  <p>أي مخرج يشير إلى عقدة غير موجودة يُكتشف قبل التشغيل في فحص <code>validateGraph</code> ويظهر أسفل المحرّر.</p>
+
+  <h2>5. مثال محسوب</h2>
+  <pre>runGraph(demo, "The price is 250 EGP")
+n1 (start) → n2 (trim) → n3 (regex /\d+\s?(egp|usd|\$|price)/i → true)
+→ n4 (checksum → vars.fingerprint) → n6 (template) → n7 (end)
+
+state = { text: "Answer: The price is 250 EGP", vars: { fingerprint: "…" } }</pre>
+  <p>ونفس الرسم مع نص لا يذكر سعرًا يأخذ الفرع الآخر (n5: أكثر الكلمات تكرارًا) ثم يلتقي في نفس عقدة القالب.</p>
+
+  <h2>6. الحفظ والتصدير</h2>
+  <p>الرسم يُحفظ في <code>localStorage</code> على جهازك، ويمكن تصديره JSON واستيراده على جهاز آخر. لا شيء يُرسل لأي سيرفر.</p>
+
+  <p class="note">هذا ليس نموذجًا لغويًا: العُقد دوال محدّدة النتيجة. الفائدة أنه يعلّم شكل مسار الوكيل (توجيه، أدوات، حالة) قبل إدخال أي موديل حقيقي في المعادلة.</p>
+</article>
+
+<footer class="foot">
+  <div><strong>GraphMind</strong><span>مشروع من مشاريع Eng Amer Karim</span></div>
+  <div class="links"><a href="index.html">المحرّر</a><a href="https://eng-amer-karim.vercel.app/" target="_blank" rel="noopener">الموقع الرئيسي</a></div>
+</footer>
+</body>
+</html>
